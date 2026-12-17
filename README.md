@@ -6,10 +6,11 @@ Tanpa server, tanpa akun, tanpa iklan. Semua foto dan rekaman tersimpan di HP se
 ## Isi game
 | Game | Cara main |
 |---|---|
-| **Suara Apa Ini?** | Ketuk gambar (kucing, sapi, mobil, bebek, anjing, ayam), keluar bunyi + nama bendanya. Setiap 5 gambar berbeda → konfeti. |
+| **Suara Apa Ini?** | Ketuk gambar (kucing, sapi, mobil, bebek, anjing, ayam, kambing, burung, kereta, pesawat), keluar bunyi + nama bendanya. Setiap 5 gambar berbeda → konfeti. |
+| **Mau Yang Mana?** | Dua gambar makanan/mainan (apel, pisang, susu, roti, bola, boneka). Anak menunjuk satu, aplikasi bilang "Mau apel!". Melatih anak meminta sesuatu. |
 | **Tiup Balon** | Anak bilang "aaaa" ke mikrofon, balon membesar sampai meletus jadi bintang. Kalau mikrofon tidak diizinkan, orang tua mengetuk tombol setiap anak bersuara. |
 | **Keluargaku** | Kartu foto keluarga/benda kesukaan + suara rekaman Mama/Papa. |
-| **Mode Orang Tua** | Tekan-tahan ikon gembok **3 detik**. Tambah kartu (foto + rekam suara), rekam suara sendiri untuk hewan, atur batas waktu main dan kepekaan mikrofon. |
+| **Mode Orang Tua** | Tekan-tahan ikon gembok **3 detik**. Tambah kartu (foto + rekam/unggah suara), rekam suara sendiri untuk hewan, makanan & mainan, lihat **kemajuan 7 hari**, atur batas waktu main dan kepekaan mikrofon. |
 
 ## Cara memasang di HP
 PWA harus dibuka lewat **https** (bukan dari file langsung). Cara gratis termudah:

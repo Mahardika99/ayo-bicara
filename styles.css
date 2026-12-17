@@ -55,6 +55,7 @@ h2.left{text-align:left;font-size:26px}
 .c-coral{box-shadow:0 6px 0 #F2C9B6}.c-coral .thumb{background:var(--coral-soft)}
 .c-blue{box-shadow:0 6px 0 #BCDDF5}.c-blue .thumb{background:var(--blue-soft)}
 .c-green{box-shadow:0 6px 0 #C4E8D2}.c-green .thumb{background:var(--green-soft)}
+.c-yellow{box-shadow:0 6px 0 #F2DFA0}.c-yellow .thumb{background:#FFF0C2}
 .stars-today{margin-top:auto;align-self:center;position:relative}
 
 /* ---------- Suara apa ini ---------- */
@@ -68,8 +69,8 @@ h2.left{text-align:left;font-size:26px}
 .soft-btn svg{width:22px;height:22px;fill:none;stroke:var(--coral);stroke-width:2.4;stroke-linecap:round}
 .soft-btn .fill{fill:var(--coral)}
 .soft-btn.big{font-size:22px;padding:10px 28px;min-height:56px;background:#fff;box-shadow:0 4px 0 #BCDDF5}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;overflow-y:auto;padding:2px 2px 8px}
-.tile{border:5px solid transparent;border-radius:28px;aspect-ratio:1.15;display:flex;align-items:center;justify-content:center;transition:transform .1s;overflow:hidden;position:relative}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:14px;overflow-y:auto;flex:1 1 0;min-height:0;padding:2px 2px 8px;-webkit-overflow-scrolling:touch}
+.tile{flex:none;border:5px solid transparent;border-radius:28px;aspect-ratio:1.15;display:flex;align-items:center;justify-content:center;transition:transform .1s;overflow:hidden;position:relative}
 .tile:active{transform:scale(.95)}
 .tile.on{border-color:var(--ink)}
 .tile.bounce svg,.tile.bounce img{animation:bounce .5s ease-out}
@@ -167,4 +168,40 @@ h2.left{text-align:left;font-size:26px}
 
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none !important;transition:none !important}
+}
+
+/* ---------- Menu ringkas: 4 game muat di layar HP ---------- */
+.menu{gap:12px}
+.menu-card{padding:10px 16px}
+.menu-card .thumb{width:70px;height:70px;border-radius:20px}
+.menu-card .thumb svg{width:50px;height:50px}
+.menu-card b{font-size:22px}
+@media (max-height:740px){.mascot{width:96px;height:88px}.hero h1{font-size:38px}.hero p{display:none}.menu-card .thumb{width:58px;height:58px}}
+
+/* ---------- Mau yang mana ---------- */
+.lemon.screen{background:#FFF8DB}
+.choice-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;flex:1;align-content:center}
+.choice{border:6px solid transparent;border-radius:32px;aspect-ratio:.82;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:transform .2s,opacity .2s;box-shadow:0 6px 0 rgba(58,46,42,.12)}
+.choice svg{width:78%;height:auto;max-height:70%}
+.choice span{font-size:24px;font-weight:800}
+.choice.picked{border-color:var(--ink);transform:scale(1.06)}
+.choice.picked svg{animation:bounce .5s ease-out}
+.choice.dim{opacity:.35;transform:scale(.94)}
+.next-btn{align-self:center}
+#pilih .icon-btn svg{stroke-width:2.4}
+
+/* ---------- Kemajuan ---------- */
+.progress{padding:12px 16px;gap:8px}
+.prog-row{display:grid;grid-template-columns:44px minmax(0,1fr) 34px;align-items:center;gap:10px;font-size:13px}
+.prog-row .bar{height:14px;border-radius:999px;background:#F3ECE4;overflow:hidden}
+.prog-row .bar i{display:block;height:100%;border-radius:999px;background:var(--coral)}
+.prog-row b{text-align:right}
+.prog-legend{font-size:12px;color:var(--muted)}
+
+/* ---------- Tablet ---------- */
+@media (min-width:700px){
+  #app{max-width:900px}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .choice-row{max-width:640px;margin:0 auto;width:100%}
+  .menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
