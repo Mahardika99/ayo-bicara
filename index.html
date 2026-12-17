@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#FFF6E9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ayo Bicara">
+<title>Ayo Bicara!</title>
+<meta name="claude:search" content="Game edukasi untuk balita yang sedang belajar bicara, dimainkan bersama orang tua. Anak mengetuk gambar hewan untuk mendengar bunyinya, meniup balon dengan suaranya lewat mikrofon, dan melihat kartu keluarga berisi foto dan suara Mama atau Papa. Tampilan kartun cerah dengan tombol besar, mirip aplikasi flashcard dan terapi wicara anak.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="app">
+
+  <!-- ============ MENU ============ -->
+  <section id="home" class="screen active" aria-label="Menu utama">
+    <div class="sun" aria-hidden="true"></div>
+    <div class="topbar end">
+      <button class="icon-btn lock" id="lockBtn" aria-label="Mode orang tua: tekan dan tahan 3 detik">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/></svg>
+      </button>
+    </div>
+    <div class="hero">
+      <button class="mascot" id="mascot" aria-label="Kucing maskot, ketuk untuk menyapa"></button>
+      <h1>Ayo Bicara!</h1>
+      <p>Main bareng Mama &amp; Papa</p>
+    </div>
+    <nav class="menu">
+      <button class="menu-card c-coral" data-go="suara">
+        <span class="thumb" data-art="sapi"></span>
+        <span class="txt"><b>Suara Apa Ini?</b><small>Mooo! Meong! Brum!</small></span>
+      </button>
+      <button class="menu-card c-blue" data-go="tiup">
+        <span class="thumb" data-art="balon"></span>
+        <span class="txt"><b>Tiup Balon</b><small>Bilang “aaaa” keras-keras</small></span>
+      </button>
+      <button class="menu-card c-green" data-go="keluarga">
+        <span class="thumb" data-art="keluarga"></span>
+        <span class="txt"><b>Keluargaku</b><small>Mama, Papa, Kakak</small></span>
+      </button>
+    </nav>
+    <div class="pill stars-today"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="star" d="M12 2l2.9 6.2 6.8.7-5.1 4.6 1.5 6.7L12 16.8 5.9 20.2l1.5-6.7L2.3 8.9l6.8-.7z"/></svg> Bintang hari ini: <b id="starCount">0</b></div>
+  </section>
+
+  <!-- ============ SUARA APA INI ============ -->
+  <section id="suara" class="screen" aria-label="Suara Apa Ini">
+    <div class="topbar">
+      <button class="icon-btn back" data-go="home" aria-label="Kembali ke menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="stars-row" id="suaraStars" aria-label="Bintang"></div>
+    </div>
+    <h2>Suara Apa Ini?</h2>
+    <div class="say-box">
+      <div class="say-sound" id="saySound">Ketuk gambar!</div>
+      <div class="say-word" id="sayWord">&nbsp;</div>
+      <button class="soft-btn" id="sayAgain"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" class="fill"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg> Dengar lagi</button>
+    </div>
+    <div class="grid" id="animalGrid"></div>
+    <p class="tip" id="suaraTip">Tips: tanya “Kucing bilang apa?” lalu tunggu 5 detik</p>
+  </section>
+
+  <!-- ============ TIUP BALON ============ -->
+  <section id="tiup" class="screen sky" aria-label="Tiup Balon">
+    <div class="cloud c1" aria-hidden="true"></div><div class="cloud c2" aria-hidden="true"></div>
+    <div class="topbar">
+      <button class="icon-btn back" data-go="home" aria-label="Kembali ke menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="pill" id="balloonNo">Balon ke-1</span>
+    </div>
+    <h2>Tiup Balon!</h2>
+    <p class="sub">Bilang <b>“aaaaa”</b> yang keras</p>
+    <div class="balloon-stage">
+      <div class="balloon" id="balloon"></div>
+      <div class="popped hidden" id="popped">
+        <div class="burst" data-art="bintang"></div>
+        <div class="big-word">DOR! Hebat!</div>
+        <button class="soft-btn big" id="againBtn">Main lagi</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="meter-row"><span>Suara</span><div class="meter"><div id="meterFill"></div></div></div>
+      <button class="mic-btn" id="micBtn" aria-label="Nyalakan mikrofon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" class="fill"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+      <span class="hint" id="micHint">Ketuk mikrofon untuk mulai</span>
+    </div>
+  </section>
+
+  <!-- ============ KELUARGAKU ============ -->
+  <section id="keluarga" class="screen mint" aria-label="Keluargaku">
+    <div class="topbar">
+      <button class="icon-btn back" data-go="home" aria-label="Kembali ke menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    </div>
+    <h2>Keluargaku</h2>
+    <div class="grid" id="familyGrid"></div>
+    <p class="tip hidden" id="familyEmpty">Belum ada kartu. Minta Mama/Papa menambahkan foto dan suara lewat ikon gembok di menu.</p>
+  </section>
+
+  <!-- ============ ZOOM (kartu besar) ============ -->
+  <div class="zoom hidden" id="zoom" role="dialog" aria-label="Kartu besar">
+    <button class="zoom-card" id="zoomCard" aria-label="Putar lagi">
+      <span class="zoom-pic" id="zoomPic"></span>
+      <span class="zoom-name" id="zoomName"></span>
+    </button>
+    <button class="icon-btn close" id="zoomClose" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+
+  <!-- ============ MODE ORANG TUA ============ -->
+  <section id="ortu" class="screen parent" aria-label="Mode orang tua">
+    <div class="topbar start">
+      <button class="icon-btn back" data-go="home" aria-label="Kembali ke menu anak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div><h2 class="left">Mode Orang Tua</h2><small>Rekam suara Anda untuk kartu kata</small></div>
+    </div>
+    <div class="scroll">
+      <h3>Kartu Keluargaku</h3>
+      <div class="list" id="familyList"></div>
+      <button class="dashed" id="addCard">＋ Tambah kartu (foto + suara)</button>
+
+      <h3>Suara hewan &amp; benda</h3>
+      <p class="note">Rekam suara Anda sendiri (misalnya “Meong! Kucing”). Kalau belum direkam, aplikasi memakai suara bawaan.</p>
+      <div class="list" id="animalList"></div>
+
+      <h3>Pengaturan</h3>
+      <div class="card-box">
+        <label class="row"><span>Batas waktu main</span>
+          <select id="limitSel"><option value="0">Tanpa batas</option><option value="5">5 menit</option><option value="10">10 menit</option><option value="15">15 menit</option><option value="20">20 menit</option></select>
+        </label>
+        <label class="row"><span>Kepekaan mikrofon (balon)</span>
+          <input type="range" id="sensRange" min="1" max="10" step="1">
+        </label>
+        <button class="soft-btn" id="resetStars">Nolkan bintang hari ini</button>
+      </div>
+      <p class="note">Game ini pendamping latihan, bukan pengganti terapi wicara. Mainkan bersama anak, beri pujian untuk setiap usaha bersuara.</p>
+    </div>
+  </section>
+
+  <!-- ============ ISTIRAHAT ============ -->
+  <section id="istirahat" class="screen rest" aria-label="Waktunya istirahat">
+    <div class="moon" aria-hidden="true"></div>
+    <h2>Waktunya istirahat!</h2>
+    <p class="sub">Ayo main sama Mama &amp; Papa, yuk.</p>
+    <p class="note center">Orang tua: tekan dan tahan gembok 3 detik untuk melanjutkan.</p>
+    <button class="icon-btn lock" id="lockBtn2" aria-label="Tekan dan tahan 3 detik untuk membuka">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/></svg>
+    </button>
+  </section>
+
+  <!-- ============ DIALOG EDIT KARTU ============ -->
+  <div class="sheet hidden" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-body">
+      <h3 id="sheetTitle">Kartu baru</h3>
+      <div class="pick-photo">
+        <span class="ph" id="sheetPhoto">Foto</span>
+        <label class="soft-btn">Pilih / ambil foto<input type="file" accept="image/*" id="photoInput" hidden></label>
+      </div>
+      <label class="field">Nama / kata<input type="text" id="nameInput" maxlength="20" placeholder="contoh: Mama"></label>
+      <div class="rec-row">
+        <button class="rec-btn" id="recBtn" aria-label="Rekam suara"><span></span></button>
+        <div><b id="recState">Belum ada rekaman</b><small>Tekan, ucapkan katanya dengan jelas &amp; ceria (maks 4 detik)</small></div>
+        <button class="play-btn hidden" id="recPlay" aria-label="Putar rekaman"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button>
+      </div>
+      <div class="sheet-actions">
+        <button class="text-btn danger hidden" id="sheetDelete">Hapus</button>
+        <span class="spacer"></span>
+        <button class="text-btn" id="sheetCancel">Batal</button>
+        <button class="primary-btn" id="sheetSave">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+</main>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
