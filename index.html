@@ -163,9 +163,10 @@
       <label class="field">Nama / kata<input type="text" id="nameInput" maxlength="20" placeholder="contoh: Mama"></label>
       <div class="rec-row">
         <button class="rec-btn" id="recBtn" aria-label="Rekam suara"><span></span></button>
-        <div><b id="recState">Belum ada rekaman</b><small>Tekan, ucapkan katanya dengan jelas &amp; ceria (maks 4 detik)</small></div>
+        <div><b id="recState">Belum ada rekaman</b><small>Tekan, ucapkan katanya dengan jelas &amp; ceria, tekan lagi untuk berhenti (maks 4 detik)</small></div>
         <button class="play-btn hidden" id="recPlay" aria-label="Putar rekaman"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button>
       </div>
+      <label class="soft-btn upload">Atau unggah file suara (mp3, m4a, wav)<input type="file" accept="audio/*" id="audioInput" hidden></label>
       <div class="sheet-actions">
         <button class="text-btn danger hidden" id="sheetDelete">Hapus</button>
         <span class="spacer"></span>

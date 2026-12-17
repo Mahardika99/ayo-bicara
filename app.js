@@ -112,6 +112,14 @@ function speak(text, delay = 0) {
   }, delay);
 }
 
+// HP (terutama iPhone) baru mengizinkan suara bawaan setelah ketukan pertama
+let ttsReady = false;
+document.addEventListener('pointerdown', () => {
+  if (ttsReady || !('speechSynthesis' in window)) return;
+  ttsReady = true;
+  const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u);
+}, { capture: true });
+
 let currentAudio = null;
 function playBlob(blob) {
   stopPlayback();
@@ -405,7 +413,7 @@ function drawSheetPhoto() {
   ph.innerHTML = Sheet.photo ? `<img alt="" src="${blobUrl(Sheet.photo)}">` : 'Foto';
 }
 function drawRecState() {
-  $('#recState').textContent = Sheet.audio ? 'Rekaman siap ✓' : 'Belum ada rekaman';
+  $('#recState').textContent = Sheet.audio ? 'Suara siap ✓' : 'Belum ada suara';
   $('#recPlay').classList.toggle('hidden', !Sheet.audio);
 }
 function closeSheet() { Rec.stop(true); $('#sheet').classList.add('hidden'); }
@@ -446,36 +454,60 @@ const Rec = {
     this.chunks = [];
     this.mr.ondataavailable = e => e.data.size && this.chunks.push(e.data);
     this.mr.onstop = () => {
-      if (!this.discard && this.chunks.length) { Sheet.audio = new Blob(this.chunks, { type: this.mr?.mimeType || type || 'audio/webm' }); drawRecState(); playBlob(Sheet.audio); }
+      if (!this.discard && this.chunks.length) {
+        Sheet.audio = new Blob(this.chunks, { type: this.mr?.mimeType || type || 'audio/webm' });
+        drawRecState();
+        if (!this.silent) playBlob(Sheet.audio);
+      }
       this.cleanup();
     };
-    this.discard = false;
+    this.discard = false; this.silent = false;
     this.mr.start();
     $('#recBtn').classList.add('recording');
     $('#recState').textContent = 'Merekam… bicara sekarang';
     this.timer = setTimeout(() => this.stop(), 4000);
   },
-  stop(discard = false) {
+  // Selesai merekam. Promise baru selesai setelah rekaman benar-benar tersimpan di Sheet.audio
+  stop(discard = false, silent = false) {
     clearTimeout(this.timer);
-    if (this.mr && this.mr.state !== 'inactive') { this.discard = discard; this.mr.stop(); }
-    else this.cleanup();
+    if (this.mr && this.mr.state !== 'inactive') {
+      this.discard = discard; this.silent = silent;
+      return new Promise(res => { this.done = res; this.mr.stop(); });
+    }
+    this.cleanup();
+    return Promise.resolve();
   },
   cleanup() {
     if (this.stream) this.stream.getTracks().forEach(t => t.stop());
     this.stream = null; this.mr = null;
     $('#recBtn').classList.remove('recording');
+    if (this.done) { const d = this.done; this.done = null; d(); }
   }
 };
 $('#recBtn').addEventListener('click', () => Rec.toggle());
 
+// Unggah file suara (mp3, m4a, wav, rekaman WhatsApp, dll.)
+$('#audioInput').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  await Rec.stop(true);
+  if (f.size > 5 * 1024 * 1024) { $('#recState').textContent = 'File terlalu besar (maks 5 MB)'; return; }
+  const test = new Audio(URL.createObjectURL(f));
+  const ok = await new Promise(res => { test.onloadedmetadata = () => res(true); test.onerror = () => res(false); setTimeout(() => res(true), 3000); });
+  URL.revokeObjectURL(test.src);
+  if (!ok) { $('#recState').textContent = 'Format suara tidak didukung HP ini'; return; }
+  Sheet.audio = f; drawRecState(); playBlob(f);
+});
+
 $('#sheetSave').addEventListener('click', async () => {
-  Rec.stop();
+  await Rec.stop(false, true);   // tunggu rekaman yang masih berjalan sampai tersimpan
   if (Sheet.mode === 'family') {
     const name = $('#nameInput').value.trim();
     if (!name) { $('#nameInput').focus(); return; }
     await DB.put({ id: Sheet.card?.id || 'fam:' + Date.now(), kind: 'family', name, photo: Sheet.photo, audio: Sheet.audio, created: Sheet.card?.created || Date.now() });
   } else {
-    if (Sheet.audio) await DB.put({ ...Sheet.card, audio: Sheet.audio });
+    if (!Sheet.audio) { $('#recState').textContent = 'Rekam atau unggah suara dulu'; return; }
+    await DB.put({ ...Sheet.card, audio: Sheet.audio });
   }
   closeSheet(); renderParent();
 });
