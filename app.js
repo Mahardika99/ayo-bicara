@@ -45,6 +45,18 @@ function getStars() { const s = Settings.get('stars', {}); return s.d === today(
 function addStar(n = 1) { Settings.set('stars', { d: today(), n: getStars() + n }); renderStars(); }
 function renderStars() { $('#starCount').textContent = getStars(); }
 
+/* ---------------- Catatan kemajuan ---------------- */
+function dayKey(d = new Date()) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function logPlay(game) {
+  const log = Settings.get('log', {}), k = dayKey();
+  log[k] = log[k] || {};
+  log[k][game] = (log[k][game] || 0) + 1;
+  // simpan 30 hari terakhir saja
+  const keep = {};
+  Object.keys(log).sort().slice(-30).forEach(day => { keep[day] = log[day]; });
+  Settings.set('log', keep);
+}
+
 /* ---------------- Suara ---------------- */
 let ctx = null;
 function audio() {
@@ -89,6 +101,10 @@ const FX = {
   quack() { glide('square', [420, 330], 0.16, { gain: 0.15, lp: 1400 }); glide('square', [420, 330], 0.16, { gain: 0.15, lp: 1400, at: 0.25 }); },
   woof()  { [0, 0.3].forEach(at => { glide('square', [260, 140], 0.16, { gain: 0.16, lp: 900, at }); noise(0.1, { gain: 0.15, at, lp: 1200 }); }); },
   cluck() { glide('triangle', [500, 700, 650, 1000, 700], 1.0, { gain: 0.25, lp: 2000 }); },
+  baa()   { glide('sawtooth', [420, 400, 430, 390], 0.9, { gain: 0.18, lp: 1300, vib: 9 }); },
+  tweet() { [0, 0.18, 0.5, 0.68].forEach(at => glide('sine', [2200, 3200], 0.1, { gain: 0.15, at })); },
+  train() { [0, 0.45].forEach(at => { glide('square', [520, 520], 0.3, { gain: 0.1, lp: 1500, at }); glide('square', [660, 660], 0.3, { gain: 0.08, lp: 1500, at }); }); },
+  plane() { glide('sawtooth', [180, 260, 320, 300], 1.4, { gain: 0.12, lp: 900 }); noise(1.2, { gain: 0.08, lp: 700 }); },
   pop()   { noise(0.35, { gain: 0.7, lp: 5000 }); glide('sine', [300, 60], 0.2, { gain: 0.4 }); },
   ding()  { glide('sine', [880, 880], 0.25, { gain: 0.2 }); glide('sine', [1320, 1320], 0.4, { gain: 0.18, at: 0.12 }); },
   tada()  { [523, 659, 784, 1046].forEach((f, i) => glide('triangle', [f, f], 0.3, { gain: 0.18, at: i * 0.12 })); }
@@ -148,6 +164,7 @@ function show(id, push = true) {
   if (id === 'keluarga') renderFamily();
   if (id === 'tiup') Balloon.reset();
   if (id === 'ortu') renderParent();
+  if (id === 'pilih') Pilih.start();
   if (id === 'home') renderStars();
   void leaving;
 }
@@ -218,7 +235,7 @@ function tapAnimal(a, tile) {
   $('#suaraTip').textContent = `Tips: tanya “${a.word[0] + a.word.slice(1).toLowerCase()} bilang apa?” lalu tunggu 5 detik`;
   sayAnimal(a);
   if (lastAnimal !== a.id) {
-    suaraTaps++; addStar(); renderSuaraStars();
+    suaraTaps++; addStar(); renderSuaraStars(); logPlay('suara');
     if (suaraTaps % 5 === 0) { $('#suaraStars').innerHTML = [0,1,2,3,4].map(() => ART.starIcon(true)).join(''); setTimeout(() => { FX.tada(); confetti(); }, 1500); }
   }
   lastAnimal = a.id;
@@ -250,7 +267,7 @@ const Balloon = {
   },
   pop() {
     this.done = true; this.count++;
-    FX.pop(); confetti(50); addStar();
+    FX.pop(); confetti(50); addStar(); logPlay('tiup');
     $('#balloon').classList.add('hidden'); $('#popped').classList.remove('hidden');
     setTimeout(() => { FX.tada(); speak('Hebat!'); }, 400);
   }
@@ -305,6 +322,52 @@ const Mic = {
 };
 $('#micBtn').addEventListener('click', () => Mic.start());
 
+/* ---------------- Game: Mau Yang Mana? ---------------- */
+const cap = w => w[0] + w.slice(1).toLowerCase();
+const Pilih = {
+  pair: [], busy: false, last: [], timer: 0,
+  async start() { await loadRecordings(); this.next(); },
+  next() {
+    clearTimeout(this.timer);
+    const pool = CHOICES.filter(c => !this.last.includes(c.id));
+    const a = pool[Math.floor(Math.random() * pool.length)];
+    const rest = pool.filter(c => c.id !== a.id);
+    const b = rest[Math.floor(Math.random() * rest.length)];
+    this.pair = [a, b]; this.last = [a.id, b.id]; this.busy = false;
+    $('#pilihTitle').textContent = 'Mau yang mana?';
+    const row = $('#choiceRow'); row.innerHTML = '';
+    this.pair.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'choice'; btn.style.background = c.bg;
+      btn.setAttribute('aria-label', c.word.toLowerCase());
+      btn.innerHTML = ART[c.id] + '<span></span>';
+      btn.querySelector('svg').setAttribute('aria-hidden', 'true');
+      btn.querySelector('span').textContent = cap(c.word);
+      btn.addEventListener('click', () => this.pick(c, btn));
+      row.appendChild(btn);
+    });
+    this.ask();
+  },
+  ask() {
+    const [a, b] = this.pair;
+    speak(`Mau ${a.word.toLowerCase()}, atau ${b.word.toLowerCase()}?`, 250);
+  },
+  pick(c, btn) {
+    if (this.busy) return;
+    this.busy = true;
+    $$('#choiceRow .choice').forEach(x => x.classList.toggle('dim', x !== btn));
+    btn.classList.add('picked');
+    $('#pilihTitle').textContent = `Mau ${c.word.toLowerCase()}!`;
+    const rec = recordings['animal:' + c.id];
+    FX.ding();
+    if (rec) setTimeout(() => playBlob(rec), 350); else speak(`Mau ${c.word.toLowerCase()}!`, 350);
+    addStar(); logPlay('pilih');
+    this.timer = setTimeout(() => { if (current === 'pilih') this.next(); }, 3500);
+  }
+};
+$('#pilihNext').addEventListener('click', () => Pilih.next());
+$('#pilihAsk').addEventListener('click', () => Pilih.ask());
+
 /* ---------------- Game 3: Keluargaku ---------------- */
 const urls = [];
 function blobUrl(b) { const u = URL.createObjectURL(b); urls.push(u); return u; }
@@ -336,7 +399,7 @@ function openZoom(c, bg) {
   pic.innerHTML = c.photo ? `<img alt="" src="${blobUrl(c.photo)}">` : ART.keluarga;
   $('#zoomName').textContent = c.name;
   $('#zoom').classList.remove('hidden');
-  sayCard(c); addStar(); FX.ding();
+  sayCard(c); addStar(); FX.ding(); logPlay('keluarga');
 }
 function sayCard(c) { if (c.audio) setTimeout(() => playBlob(c.audio), 300); else speak(c.name, 300); }
 $('#zoomCard').addEventListener('click', () => zoomCard && sayCard(zoomCard));
@@ -368,15 +431,30 @@ async function renderParent() {
     list.appendChild(r);
   });
   const alist = $('#animalList'); alist.innerHTML = '';
-  ANIMALS.forEach(a => {
+  [...ANIMALS, ...CHOICES].forEach(a => {
     const c = all.find(x => x.id === 'animal:' + a.id);
     const r = row(ART[a.id], a.word[0] + a.word.slice(1).toLowerCase(), !!(c && c.audio), a.bg, 'Suara bawaan');
     r.querySelector('.mini-btn').addEventListener('click', () => openSheet('animal', c || { id: 'animal:' + a.id, kind: 'animal', name: a.word }));
     r.querySelector('.play-btn')?.addEventListener('click', () => playBlob(c.audio));
     alist.appendChild(r);
   });
+  renderProgress();
   $('#limitSel').value = String(Settings.get('limit', 10));
   $('#sensRange').value = Settings.get('sens', 6);
+}
+function renderProgress() {
+  const log = Settings.get('log', {}), days = [];
+  const names = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const e = log[dayKey(d)] || {};
+    days.push({ label: i === 0 ? 'Hari ini' : names[d.getDay()], n: Object.values(e).reduce((a, b) => a + b, 0), e });
+  }
+  const max = Math.max(5, ...days.map(d => d.n));
+  const t = days[6].e;
+  $('#progressBox').innerHTML = days.map(d =>
+    `<div class="prog-row"><span>${d.label}</span><span class="bar"><i style="width:${(d.n / max * 100).toFixed(0)}%"></i></span><b>${d.n}</b></div>`
+  ).join('') + `<div class="prog-legend">Hari ini: suara hewan ${t.suara || 0} · balon ${t.tiup || 0} · pilihan ${t.pilih || 0} · keluarga ${t.keluarga || 0}</div>`;
 }
 function row(pic, name, recorded, bg, todoText = 'Belum direkam') {
   const r = document.createElement('div');
@@ -398,7 +476,7 @@ const Sheet = { mode: 'family', card: null, photo: null, audio: null };
 function openSheet(mode, card) {
   Object.assign(Sheet, { mode, card, photo: card?.photo || null, audio: card?.audio || null });
   const isFam = mode === 'family';
-  $('#sheetTitle').textContent = isFam ? (card ? 'Ubah kartu' : 'Kartu baru') : `Suara: ${card.name[0] + card.name.slice(1).toLowerCase()}`;
+  $('#sheetTitle').textContent = isFam ? (card ? 'Ubah kartu' : 'Kartu baru') : `Suara: ${cap(card.name)}`;
   $('.pick-photo').classList.toggle('hidden', !isFam);
   $('#nameInput').closest('.field').classList.toggle('hidden', !isFam);
   $('#nameInput').value = isFam ? (card?.name || '') : '';

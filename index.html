@@ -42,6 +42,10 @@
         <span class="thumb" data-art="balon"></span>
         <span class="txt"><b>Tiup Balon</b><small>Bilang “aaaa” keras-keras</small></span>
       </button>
+      <button class="menu-card c-yellow" data-go="pilih">
+        <span class="thumb" data-art="pilih"></span>
+        <span class="txt"><b>Mau Yang Mana?</b><small>Apel atau pisang?</small></span>
+      </button>
       <button class="menu-card c-green" data-go="keluarga">
         <span class="thumb" data-art="keluarga"></span>
         <span class="txt"><b>Keluargaku</b><small>Mama, Papa, Kakak</small></span>
@@ -92,6 +96,18 @@
     </div>
   </section>
 
+  <!-- ============ MAU YANG MANA ============ -->
+  <section id="pilih" class="screen lemon" aria-label="Mau Yang Mana">
+    <div class="topbar">
+      <button class="icon-btn back" data-go="home" aria-label="Kembali ke menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="icon-btn" id="pilihAsk" aria-label="Tanya lagi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button>
+    </div>
+    <h2 id="pilihTitle">Mau yang mana?</h2>
+    <div class="choice-row" id="choiceRow"></div>
+    <button class="soft-btn big next-btn" id="pilihNext">Ganti gambar</button>
+    <p class="tip">Tips: tunggu anak menunjuk, lalu tirukan “Mau apel!” bersama-sama</p>
+  </section>
+
   <!-- ============ KELUARGAKU ============ -->
   <section id="keluarga" class="screen mint" aria-label="Keluargaku">
     <div class="topbar">
@@ -122,9 +138,13 @@
       <div class="list" id="familyList"></div>
       <button class="dashed" id="addCard">＋ Tambah kartu (foto + suara)</button>
 
-      <h3>Suara hewan &amp; benda</h3>
+      <h3>Suara hewan, benda &amp; makanan</h3>
       <p class="note">Rekam suara Anda sendiri (misalnya “Meong! Kucing”). Kalau belum direkam, aplikasi memakai suara bawaan.</p>
       <div class="list" id="animalList"></div>
+
+      <h3>Kemajuan 7 hari</h3>
+      <div class="card-box progress" id="progressBox"></div>
+      <p class="note">Jumlah percobaan anak per hari: ketuk gambar, balon meletus, dan pilihan. Bisa ditunjukkan ke terapis.</p>
 
       <h3>Pengaturan</h3>
       <div class="card-box">
