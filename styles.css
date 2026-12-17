@@ -149,6 +149,7 @@ h2.left{text-align:left;font-size:26px}
 .rec-btn span{width:22px;height:22px;border-radius:50%;background:#fff;transition:all .15s}
 .rec-btn.recording span{border-radius:4px}
 .rec-btn.recording{animation:pulse 1s infinite}
+.soft-btn.upload{align-self:flex-start;font-size:15px;background:#F3ECE4}
 .sheet-actions{display:flex;align-items:center;gap:8px}.spacer{flex:1}
 .text-btn{min-height:44px;padding:0 14px;font-size:16px;font-weight:600;color:var(--muted)}
 .text-btn.danger{color:#B4332A}

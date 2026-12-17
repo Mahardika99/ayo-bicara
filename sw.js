@@ -1,5 +1,5 @@
 // Service worker: simpan semua file agar game bisa dimainkan tanpa internet
-const CACHE = 'ayo-bicara-v1';
+const CACHE = 'ayo-bicara-v2';
 const FILES = ['./', 'index.html', 'styles.css', 'art.js', 'app.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
@@ -24,10 +24,14 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return;
-  // File aplikasi: pakai yang tersimpan, perbarui diam-diam di belakang
+  // File aplikasi: ambil versi terbaru dari internet; kalau offline, pakai yang tersimpan
   e.respondWith(caches.open(CACHE).then(async c => {
-    const hit = await c.match(req, { ignoreSearch: true });
-    const net = fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }).catch(() => hit);
-    return hit || net;
+    try {
+      const res = await fetch(req, { cache: 'no-cache' });
+      if (res.ok) c.put(req, res.clone());
+      return res;
+    } catch {
+      return (await c.match(req, { ignoreSearch: true })) || Response.error();
+    }
   }));
 });
