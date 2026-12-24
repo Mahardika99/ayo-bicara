@@ -42,6 +42,10 @@ const ART = {
 
   pilih: `<svg viewBox="0 0 64 52"><circle cx="18" cy="24" r="15" fill="#E8463C"/><path d="M18 10 Q20 4 24 2" stroke="#6B4A2E" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M36 14 Q40 46 60 42 Q62 40 60 38 Q46 38 42 12 Z" fill="#FFC93C"/></svg>`,
 
+  tirai: `<svg viewBox="0 0 64 56"><rect x="4" y="4" width="56" height="48" rx="8" fill="#FFD98A"/><circle cx="32" cy="30" r="10" fill="#FFB38A"/><circle cx="28" cy="28" r="2" fill="#3A2E2A"/><circle cx="36" cy="28" r="2" fill="#3A2E2A"/><path d="M4 8 Q4 4 8 4 H24 Q22 30 26 52 H8 Q4 52 4 48 Z" fill="#D64545"/><path d="M60 8 Q60 4 56 4 H40 Q42 30 38 52 H56 Q60 52 60 48 Z" fill="#D64545"/><rect x="4" y="4" width="56" height="7" rx="3" fill="#8E2323"/></svg>`,
+
+  gelembung: `<svg viewBox="0 0 64 56"><circle cx="22" cy="32" r="16" fill="#FF6F61"/><circle cx="44" cy="20" r="12" fill="#4BA3E3"/><circle cx="46" cy="44" r="9" fill="#FFC93C"/><circle cx="17" cy="27" r="4" fill="#fff" opacity=".8"/><circle cx="40" cy="16" r="3" fill="#fff" opacity=".8"/><circle cx="43" cy="41" r="2.4" fill="#fff" opacity=".8"/></svg>`,
+
   balloonBig(color) {
     return `<svg viewBox="0 0 190 300"><ellipse cx="95" cy="105" rx="85" ry="100" fill="${color}"/><ellipse cx="62" cy="62" rx="16" ry="30" fill="#fff" opacity=".45"/><circle cx="70" cy="100" r="8" fill="#3A2E2A"/><circle cx="120" cy="100" r="8" fill="#3A2E2A"/><ellipse class="mouth" cx="95" cy="135" rx="14" ry="16" fill="#3A2E2A"/><path d="M86 205 H104 L95 218 Z" fill="${color}"/><path d="M95 218 Q80 245 98 265 Q112 282 94 300" stroke="#6B5B52" stroke-width="3" fill="none"/></svg>`;
   },
@@ -63,6 +67,17 @@ const ANIMALS = [
   { id: 'burung', sound: 'Cuit cuit!', word: 'BURUNG', bg: '#DDEFFC', color: '#2F7FC1', fx: 'tweet' },
   { id: 'kereta', sound: 'Tut tut!', word: 'KERETA', bg: '#DDF4E6', color: '#2E8A57', fx: 'train' },
   { id: 'pesawat', sound: 'Ngiiing!', word: 'PESAWAT', bg: '#E6F3FC', color: '#C84A2C', fx: 'plane' }
+];
+
+/* Warna untuk game "Gelembung Warna" */
+const COLORS_ID = [
+  { id: 'merah',  word: 'Merah',  c: '#F0483E' },
+  { id: 'biru',   word: 'Biru',   c: '#3B8FE0' },
+  { id: 'kuning', word: 'Kuning', c: '#FFC93C' },
+  { id: 'hijau',  word: 'Hijau',  c: '#3DBA6F' },
+  { id: 'ungu',   word: 'Ungu',   c: '#9B6BE0' },
+  { id: 'oranye', word: 'Oranye', c: '#FF8A3D' },
+  { id: 'pink',   word: 'Merah muda', c: '#FF8CB4' }
 ];
 
 /* Benda untuk game "Mau Yang Mana?" */

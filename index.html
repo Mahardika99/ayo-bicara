@@ -46,6 +46,14 @@
         <span class="thumb" data-art="pilih"></span>
         <span class="txt"><b>Mau Yang Mana?</b><small>Apel atau pisang?</small></span>
       </button>
+      <button class="menu-card c-purple" data-go="cilukba">
+        <span class="thumb" data-art="tirai"></span>
+        <span class="txt"><b>Cilukba!</b><small>Siapa di balik tirai?</small></span>
+      </button>
+      <button class="menu-card c-pink" data-go="gelembung">
+        <span class="thumb" data-art="gelembung"></span>
+        <span class="txt"><b>Gelembung Warna</b><small>Pecahkan! Merah! Biru!</small></span>
+      </button>
       <button class="menu-card c-green" data-go="keluarga">
         <span class="thumb" data-art="keluarga"></span>
         <span class="txt"><b>Keluargaku</b><small>Mama, Papa, Kakak</small></span>
@@ -106,6 +114,34 @@
     <div class="choice-row" id="choiceRow"></div>
     <button class="soft-btn big next-btn" id="pilihNext">Ganti gambar</button>
     <p class="tip">Tips: tunggu anak menunjuk, lalu tirukan “Mau apel!” bersama-sama</p>
+  </section>
+
+  <!-- ============ CILUKBA ============ -->
+  <section id="cilukba" class="screen night" aria-label="Cilukba">
+    <div class="topbar">
+      <button class="icon-btn back" data-go="home" aria-label="Kembali ke menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="pill" id="cilukCount">0 teman ketemu</span>
+    </div>
+    <h2 id="cilukTitle">Siapa di sana?</h2>
+    <button class="stage" id="cilukStage" aria-label="Ketuk tirai untuk melihat siapa yang bersembunyi">
+      <span class="peek" id="cilukPeek"></span>
+      <span class="curtain left"></span><span class="curtain right"></span>
+      <span class="valance"></span>
+    </button>
+    <p class="tip" id="cilukTip">Ajak anak bilang “Ciluk… BA!” bersama-sama, lalu ketuk tirainya</p>
+  </section>
+
+  <!-- ============ GELEMBUNG WARNA ============ -->
+  <section id="gelembung" class="screen bubbles-bg" aria-label="Gelembung Warna">
+    <div class="topbar">
+      <button class="icon-btn back" data-go="home" aria-label="Kembali ke menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="pill" id="bubbleCount">0 pecah</span>
+    </div>
+    <h2 id="bubbleWord">Pecahkan gelembung!</h2>
+    <div class="bubble-field" id="bubbleField"></div>
+    <div class="target-row">
+      <button class="soft-btn" id="bubbleMode">Mode: semua warna</button>
+    </div>
   </section>
 
   <!-- ============ KELUARGAKU ============ -->
