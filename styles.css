@@ -205,3 +205,47 @@ h2.left{text-align:left;font-size:26px}
   .choice-row{max-width:640px;margin:0 auto;width:100%}
   .menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* ---------- Menu 2 kolom: 6 game muat di layar HP ---------- */
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.menu-card{flex-direction:column;align-items:center;text-align:center;gap:6px;padding:12px 8px 10px;border-radius:24px}
+.menu-card .thumb{width:72px;height:72px}
+.menu-card .thumb svg{width:52px;height:52px}
+.menu-card .txt{align-items:center}
+.menu-card b{font-size:19px}
+.menu-card small{font-size:13px;line-height:1.25}
+.c-purple{box-shadow:0 6px 0 #D9C6F2}.c-purple .thumb{background:#F1E4FB}
+.c-pink{box-shadow:0 6px 0 #F5C6D8}.c-pink .thumb{background:#FDE4EE}
+.hero{gap:0}.mascot{width:110px;height:100px}.hero h1{font-size:clamp(36px,10vw,46px)}
+@media (max-height:740px){.mascot{width:80px;height:72px}.menu-card small{display:none}.menu-card .thumb{width:56px;height:56px}.menu-card .thumb svg{width:42px;height:42px}}
+
+/* ---------- Cilukba ---------- */
+.night.screen{background:#3B2F63;color:#fff}
+.night .pill{color:var(--ink)}
+.night .tip{background:rgba(255,255,255,.12);color:#EDE6FF}
+.stage{position:relative;flex:1;min-height:0;border-radius:32px;overflow:hidden;background:radial-gradient(circle at 50% 60%,#FFF3C9,#FFD98A);box-shadow:inset 0 -18px 0 #E0A85E}
+.peek{position:absolute;inset:12% 10% 14%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.peek svg{width:78%;max-height:72%}
+.peek b{font-size:36px;font-weight:800;color:var(--ink)}
+.curtain{position:absolute;top:0;bottom:0;width:51%;background:repeating-linear-gradient(90deg,#D64545 0 26px,#B83232 26px 52px);transition:transform .55s cubic-bezier(.6,0,.3,1)}
+.curtain.left{left:0;border-radius:0 0 40px 0}.curtain.right{right:0;border-radius:0 0 0 40px}
+.valance{position:absolute;left:0;right:0;top:0;height:34px;background:#8E2323;border-radius:0 0 18px 18px}
+.stage.open .curtain.left{transform:translateX(-88%)}
+.stage.open .curtain.right{transform:translateX(88%)}
+.stage.open .peek svg{animation:bounce .6s ease-out}
+.stage.wiggle .curtain{animation:sway .5s ease-in-out}
+@keyframes sway{30%{transform:skewX(4deg)}70%{transform:skewX(-4deg)}}
+
+/* ---------- Gelembung ---------- */
+.bubbles-bg.screen{background:#E3F4FF}
+#bubbleWord{min-height:1.1em}
+.bubble-field{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:28px;background:linear-gradient(#E3F4FF,#C9E9FF)}
+.bub{position:absolute;bottom:-120px;width:var(--s);height:var(--s);border-radius:50%;
+  background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95) 0 12%,transparent 13%),var(--c);
+  box-shadow:inset -8px -10px 0 rgba(0,0,0,.08),0 4px 0 rgba(0,0,0,.06);animation:rise var(--d) linear forwards}
+.bub.popped{animation:burst .25s ease-out forwards}
+@keyframes rise{to{transform:translateY(calc(-100vh - 160px)) translateX(var(--w))}}
+@keyframes burst{to{transform:scale(1.6);opacity:0}}
+.target-row{display:flex;justify-content:center}
+@media (prefers-reduced-motion: reduce){.bub{bottom:auto;top:var(--y)}}
+@media (max-height:680px){#home.screen{gap:8px;padding-top:10px}.menu{gap:8px}.menu-card{padding:8px 6px}.hero h1{font-size:32px}.stars-today{padding:4px 12px;font-size:16px}}

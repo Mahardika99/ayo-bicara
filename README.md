@@ -9,6 +9,8 @@ Tanpa server, tanpa akun, tanpa iklan. Semua foto dan rekaman tersimpan di HP se
 | **Suara Apa Ini?** | Ketuk gambar (kucing, sapi, mobil, bebek, anjing, ayam, kambing, burung, kereta, pesawat), keluar bunyi + nama bendanya. Setiap 5 gambar berbeda → konfeti. |
 | **Mau Yang Mana?** | Dua gambar makanan/mainan (apel, pisang, susu, roti, bola, boneka). Anak menunjuk satu, aplikasi bilang "Mau apel!". Melatih anak meminta sesuatu. |
 | **Tiup Balon** | Anak bilang "aaaa" ke mikrofon, balon membesar sampai meletus jadi bintang. Kalau mikrofon tidak diizinkan, orang tua mengetuk tombol setiap anak bersuara. |
+| **Cilukba!** | Anak mengetuk tirai; setelah "Ciluk…" tirai terbuka, "BA! Kucing!". Hewan kejutan berganti tiap kali. Mendorong anak ikut bilang "ba!". |
+| **Gelembung Warna** | Gelembung warna-warni melayang; diketuk → pecah dan menyebut warnanya. Tombol mode: "Cari warna: Merah" dst. untuk latihan mengenal warna. |
 | **Keluargaku** | Kartu foto keluarga/benda kesukaan + suara rekaman Mama/Papa. |
 | **Mode Orang Tua** | Tekan-tahan ikon gembok **3 detik**. Tambah kartu (foto + rekam/unggah suara), rekam suara sendiri untuk hewan, makanan & mainan, lihat **kemajuan 7 hari**, atur batas waktu main dan kepekaan mikrofon. |
 

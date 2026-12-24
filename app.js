@@ -165,6 +165,8 @@ function show(id, push = true) {
   if (id === 'tiup') Balloon.reset();
   if (id === 'ortu') renderParent();
   if (id === 'pilih') Pilih.start();
+  if (id === 'cilukba') Ciluk.start();
+  if (id === 'gelembung') Bubbles.start(); else if (leaving === 'gelembung') Bubbles.stop();
   if (id === 'home') renderStars();
   void leaving;
 }
@@ -368,6 +370,129 @@ const Pilih = {
 $('#pilihNext').addEventListener('click', () => Pilih.next());
 $('#pilihAsk').addEventListener('click', () => Pilih.ask());
 
+/* ---------------- Game: Cilukba! ---------------- */
+const Ciluk = {
+  open: false, found: 0, item: null, lastId: null, busy: false,
+  async start() {
+    await loadRecordings();
+    this.found = 0; this.updateCount();
+    this.hide(true);
+  },
+  updateCount() { $('#cilukCount').textContent = `${this.found} teman ketemu`; },
+  pickNext() {
+    const pool = ANIMALS.filter(a => a.id !== this.lastId);
+    this.item = pool[Math.floor(Math.random() * pool.length)];
+    this.lastId = this.item.id;
+    const peek = $('#cilukPeek');
+    peek.innerHTML = ART[this.item.id] + '<b></b>';
+    peek.querySelector('svg').setAttribute('aria-hidden', 'true');
+    peek.querySelector('b').textContent = cap(this.item.word);
+  },
+  hide(first) {
+    $('#cilukStage').classList.remove('open');
+    this.open = false;
+    $('#cilukTitle').textContent = 'Siapa di sana?';
+    // ganti hewan setelah tirai tertutup, supaya tidak kelihatan
+    setTimeout(() => this.pickNext(), first ? 0 : 560);
+  },
+  tap() {
+    if (this.busy) return;
+    if (this.open) { this.hide(); return; }
+    this.busy = true;
+    const stage = $('#cilukStage');
+    stage.classList.remove('wiggle'); void stage.offsetWidth; stage.classList.add('wiggle');
+    $('#cilukTitle').textContent = 'Ciluk…';
+    speak('Ciluk', 0);
+    setTimeout(() => {
+      stage.classList.remove('wiggle'); stage.classList.add('open');
+      this.open = true; this.busy = false;
+      const a = this.item;
+      $('#cilukTitle').textContent = `BA! ${cap(a.word)}!`;
+      const rec = recordings['animal:' + a.id];
+      if (rec) playBlob(rec);
+      else { FX[a.fx](); speak(`Ba! ${a.word.toLowerCase()}!`, 900); }
+      this.found++; this.updateCount(); addStar(); logPlay('cilukba');
+      if (this.found % 5 === 0) setTimeout(() => { FX.tada(); confetti(); }, 1300);
+    }, 900);
+  }
+};
+$('#cilukStage').addEventListener('click', () => Ciluk.tap());
+
+/* ---------------- Game: Gelembung Warna ---------------- */
+const Bubbles = {
+  timer: 0, count: 0, target: null, still: false,
+  start() {
+    this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.count = 0; this.target = null; this.drawMode();
+    $('#bubbleCount').textContent = '0 pecah';
+    $('#bubbleWord').textContent = 'Pecahkan gelembung!';
+    $('#bubbleWord').style.color = '';
+    $('#bubbleField').innerHTML = '';
+    for (let i = 0; i < 4; i++) this.spawn(i * 0.2);
+    clearInterval(this.timer);
+    this.timer = setInterval(() => this.spawn(), 1100);
+  },
+  stop() { clearInterval(this.timer); this.timer = 0; $('#bubbleField').innerHTML = ''; },
+  spawn(head = 0) {
+    const field = $('#bubbleField');
+    if (field.children.length >= (this.still ? 6 : 9)) return;
+    // pada mode target, sekitar separuh gelembung berwarna target
+    const col = this.target && Math.random() < 0.5 ? this.target : COLORS_ID[Math.floor(Math.random() * COLORS_ID.length)];
+    const b = document.createElement('button');
+    const size = 78 + Math.random() * 46;
+    b.className = 'bub';
+    b.setAttribute('aria-label', 'gelembung ' + col.word.toLowerCase());
+    b.style.setProperty('--c', col.c);
+    b.style.setProperty('--s', size + 'px');
+    b.style.setProperty('--d', (6 + Math.random() * 3) + 's');
+    b.style.setProperty('--w', (Math.random() * 60 - 30) + 'px');
+    b.style.setProperty('--y', (8 + Math.random() * 70) + '%');
+    b.style.left = `calc((100% - ${size + 20}px) * ${Math.random().toFixed(3)} + 10px)`;  // selalu utuh di dalam layar
+    b.style.animationDelay = (-head * 6) + 's';
+    b.addEventListener('pointerdown', e => { e.preventDefault(); this.pop(b, col); });
+    b.addEventListener('animationend', () => { if (!b.classList.contains('popped')) b.remove(); });
+    field.appendChild(b);
+  },
+  pop(b, col) {
+    if (b.classList.contains('popped')) return;
+    const rect = b.getBoundingClientRect(), fr = $('#bubbleField').getBoundingClientRect();
+    b.style.animation = 'none';
+    b.style.bottom = 'auto'; b.style.top = (rect.top - fr.top) + 'px';
+    b.style.transform = 'none';
+    void b.offsetWidth;
+    b.style.animation = '';
+    b.classList.add('popped');
+    setTimeout(() => b.remove(), 260);
+    FX.pop();
+    const w = $('#bubbleWord');
+    if (this.target && col.id !== this.target.id) {
+      w.textContent = `Itu ${col.word.toLowerCase()}. Cari ${this.target.word.toLowerCase()}!`;
+      w.style.color = this.target.c;
+      speak(`Itu ${col.word.toLowerCase()}`, 250);
+      return;
+    }
+    w.textContent = col.word + '!'; w.style.color = col.c;
+    speak(col.word + '!', 250);
+    this.count++; $('#bubbleCount').textContent = `${this.count} pecah`;
+    addStar(); logPlay('gelembung');
+    if (this.count % 10 === 0) setTimeout(() => { FX.tada(); confetti(); }, 500);
+  },
+  drawMode() {
+    const btn = $('#bubbleMode');
+    btn.textContent = this.target ? `Cari warna: ${this.target.word}` : 'Mode: semua warna';
+    btn.style.background = this.target ? this.target.c : '';
+    btn.style.color = this.target ? '#fff' : '';
+  },
+  nextMode() {
+    // semua warna → merah → biru → … → semua warna
+    const i = this.target ? COLORS_ID.indexOf(this.target) : -1;
+    this.target = i + 1 < COLORS_ID.length ? COLORS_ID[i + 1] : null;
+    this.drawMode();
+    if (this.target) speak(`Cari warna ${this.target.word.toLowerCase()}!`);
+  }
+};
+$('#bubbleMode').addEventListener('click', () => Bubbles.nextMode());
+
 /* ---------------- Game 3: Keluargaku ---------------- */
 const urls = [];
 function blobUrl(b) { const u = URL.createObjectURL(b); urls.push(u); return u; }
@@ -454,7 +579,7 @@ function renderProgress() {
   const t = days[6].e;
   $('#progressBox').innerHTML = days.map(d =>
     `<div class="prog-row"><span>${d.label}</span><span class="bar"><i style="width:${(d.n / max * 100).toFixed(0)}%"></i></span><b>${d.n}</b></div>`
-  ).join('') + `<div class="prog-legend">Hari ini: suara hewan ${t.suara || 0} · balon ${t.tiup || 0} · pilihan ${t.pilih || 0} · keluarga ${t.keluarga || 0}</div>`;
+  ).join('') + `<div class="prog-legend">Hari ini: suara hewan ${t.suara || 0} · balon ${t.tiup || 0} · pilihan ${t.pilih || 0} · cilukba ${t.cilukba || 0} · gelembung ${t.gelembung || 0} · keluarga ${t.keluarga || 0}</div>`;
 }
 function row(pic, name, recorded, bg, todoText = 'Belum direkam') {
   const r = document.createElement('div');
