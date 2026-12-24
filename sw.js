@@ -1,5 +1,5 @@
 // Service worker: simpan semua file agar game bisa dimainkan tanpa internet
-const CACHE = 'ayo-bicara-v4';
+const CACHE = 'ayo-bicara-v5';
 const FILES = ['./', 'index.html', 'styles.css', 'art.js', 'app.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 

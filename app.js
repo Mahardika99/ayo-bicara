@@ -119,22 +119,25 @@ function pickVoice() {
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 function speak(text, delay = 0) {
   if (!('speechSynthesis' in window)) return;
-  setTimeout(() => {
+  const run = () => {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'id-ID'; if (idVoice) u.voice = idVoice;
     u.rate = 0.8; u.pitch = 1.25;
     speechSynthesis.speak(u);
-  }, delay);
+  };
+  delay ? setTimeout(run, delay) : run();
 }
 
 // HP (terutama iPhone) baru mengizinkan suara bawaan setelah ketukan pertama
 let ttsReady = false;
-document.addEventListener('pointerdown', () => {
+function unlockSound() {
+  if (ctx && ctx.state !== 'running') ctx.resume();
   if (ttsReady || !('speechSynthesis' in window)) return;
   ttsReady = true;
   const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u);
-}, { capture: true });
+}
+['pointerup', 'touchend', 'click'].forEach(ev => document.addEventListener(ev, unlockSound, { capture: true }));
 
 let currentAudio = null;
 function playBlob(blob) {
@@ -463,19 +466,28 @@ const Bubbles = {
     b.style.animation = '';
     b.classList.add('popped');
     setTimeout(() => b.remove(), 260);
-    FX.pop();
     const w = $('#bubbleWord');
-    if (this.target && col.id !== this.target.id) {
+    const wrong = this.target && col.id !== this.target.id;
+    this.sound(() => {
+      FX.pop();
+      speak(wrong ? `Itu ${col.word.toLowerCase()}` : col.word + '!');
+    });
+    if (wrong) {
       w.textContent = `Itu ${col.word.toLowerCase()}. Cari ${this.target.word.toLowerCase()}!`;
       w.style.color = this.target.c;
-      speak(`Itu ${col.word.toLowerCase()}`, 250);
       return;
     }
     w.textContent = col.word + '!'; w.style.color = col.c;
-    speak(col.word + '!', 250);
     this.count++; $('#bubbleCount').textContent = `${this.count} pecah`;
     addStar(); logPlay('gelembung');
     if (this.count % 10 === 0) setTimeout(() => { FX.tada(); confetti(); }, 500);
+  },
+  // HP baru mengizinkan suara saat jari diangkat, jadi suara diputar di situ
+  sound(play) {
+    let done = false;
+    const go = () => { if (done) return; done = true; document.removeEventListener('pointerup', go, true); unlockSound(); play(); };
+    document.addEventListener('pointerup', go, true);
+    setTimeout(go, 500);   // cadangan bila pointerup tidak datang
   },
   drawMode() {
     const btn = $('#bubbleMode');
@@ -488,7 +500,7 @@ const Bubbles = {
     const i = this.target ? COLORS_ID.indexOf(this.target) : -1;
     this.target = i + 1 < COLORS_ID.length ? COLORS_ID[i + 1] : null;
     this.drawMode();
-    if (this.target) speak(`Cari warna ${this.target.word.toLowerCase()}!`);
+    if (this.target) speak(`Cari warna ${this.target.word.toLowerCase()}!`, 0);
   }
 };
 $('#bubbleMode').addEventListener('click', () => Bubbles.nextMode());
